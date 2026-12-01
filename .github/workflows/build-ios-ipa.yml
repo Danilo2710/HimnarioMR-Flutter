@@ -1,0 +1,43 @@
+name: Build HimnarioMR Flutter iOS IPA
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build iOS release (no codesign)
+        run: |
+          flutter build ios --release --no-codesign
+          ls -la build/ios/iphoneos/
+
+      - name: Package HimnarioMR.ipa
+        run: |
+          mkdir -p output/Payload
+          cp -R build/ios/iphoneos/Runner.app output/Payload/Runner.app
+          cd output && zip -r ../HimnarioMR.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HimnarioMR-Flutter-iOS-IPA
+          path: HimnarioMR.ipa
+          retention-days: 30
