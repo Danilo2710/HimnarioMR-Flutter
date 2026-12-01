@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:himnario_mr/core/app_constants.dart';
+import 'package:himnario_mr/core/app_theme.dart';
 import 'package:himnario_mr/models/hymn.dart';
+import 'package:himnario_mr/models/library_item.dart';
 import 'package:himnario_mr/models/projection_slide.dart';
 import 'package:himnario_mr/models/update_manifest.dart';
+import 'package:himnario_mr/screens/library_tab.dart';
 import 'package:himnario_mr/services/hymn_audio_handler.dart';
 import 'package:himnario_mr/services/ota_update_service.dart';
 import 'package:himnario_mr/state/app_controller.dart';
@@ -105,6 +109,56 @@ void main() {
       expect(controller.toastMessage, isNotNull);
       expect(controller.handleSystemBackAttempt(), isTrue);
 
+      controller.dispose();
+    });
+
+    testWidgets('LibraryTab loading omits GitHub and detail header fits narrow screens', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(340, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final controller = AppController(audioHandler: HymnAudioHandler());
+      controller.libraries[LibraryKind.temas]!.isLoading = true;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LibraryTab(
+              kind: LibraryKind.temas,
+              controller: controller,
+              palette: AppPalette.dark,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Cargando información...'), findsOneWidget);
+      expect(find.textContaining('GitHub'), findsNothing);
+
+      await controller.openLibraryItem(LibraryItem(
+        kind: LibraryKind.temas,
+        carpeta: 'Predicador Demo',
+        displayTitle: 'Predicador Demo',
+        displaySubtitle: 'Pastor · Perú',
+        portada: 'portada.png',
+        cantidadAudios: 1,
+        tracksLoaded: true,
+        tracks: const [
+          AudioTrack(
+            numero: 1,
+            titulo: 'Tema 1',
+            archivo: '01.mp3',
+            duracion: '10:00',
+            url: 'https://example.com/01.mp3',
+          ),
+        ],
+      ));
+      controller.libraries[LibraryKind.temas]!.isLoading = false;
+
+      await tester.pump();
+      expect(find.text('Reproducir temas'), findsOneWidget);
+      expect(tester.takeException(), isNull);
       controller.dispose();
     });
   });

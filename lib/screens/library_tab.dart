@@ -53,15 +53,20 @@ class _LibraryTabState extends State<LibraryTab> {
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.controller;
-    final p = widget.palette;
-    final lib = c.libraries[widget.kind]!;
-    final cfg = LibraryConfig.of(widget.kind);
+    return AnimatedBuilder(
+      animation: widget.controller,
+      builder: (_, _) {
+        final c = widget.controller;
+        final p = widget.palette;
+        final lib = c.libraries[widget.kind]!;
+        final cfg = LibraryConfig.of(widget.kind);
 
-    if (lib.viewingItem != null) {
-      return _buildDetailPanel(c, p, cfg, lib.viewingItem!);
-    }
-    return _buildCatalogPanel(c, p, cfg, lib);
+        if (lib.viewingItem != null) {
+          return _buildDetailPanel(c, p, cfg, lib.viewingItem!);
+        }
+        return _buildCatalogPanel(c, p, cfg, lib);
+      },
+    );
   }
 
   Widget _buildCatalogPanel(
@@ -104,8 +109,10 @@ class _LibraryTabState extends State<LibraryTab> {
                           color: p.textPrimary,
                         ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -125,7 +132,6 @@ class _LibraryTabState extends State<LibraryTab> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
                           InkWell(
                             onTap: () => showDialog(
                               context: context,
@@ -267,7 +273,7 @@ class _LibraryTabState extends State<LibraryTab> {
                   CircularProgressIndicator(color: p.gold),
                   const SizedBox(height: 12),
                   Text(
-                    'Cargando catálogo desde GitHub...',
+                    'Cargando información...',
                     style: TextStyle(color: p.textSecondary),
                   ),
                 ],
@@ -557,8 +563,11 @@ class _LibraryTabState extends State<LibraryTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   OutlinedButton.icon(
                     onPressed: () => c.closeLibraryDetail(widget.kind),
@@ -566,12 +575,21 @@ class _LibraryTabState extends State<LibraryTab> {
                       foregroundColor: p.textPrimary,
                       backgroundColor: p.inputBg,
                       side: BorderSide(color: p.borderSubtle),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                    label: Text(cfg.backLabel),
+                    icon: const Icon(Icons.arrow_back_rounded, size: 17),
+                    label: Text(
+                      cfg.backLabel,
+                      style: const TextStyle(fontSize: 13),
+                    ),
                   ),
                   if (item.tracks.isNotEmpty)
                     ElevatedButton.icon(
@@ -579,14 +597,23 @@ class _LibraryTabState extends State<LibraryTab> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: p.gold,
                         foregroundColor: p.textOnGold,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      icon: const Icon(Icons.play_arrow_rounded, size: 19),
+                      icon: const Icon(Icons.play_arrow_rounded, size: 18),
                       label: Text(
                         cfg.playAllLabel,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                 ],

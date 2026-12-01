@@ -650,7 +650,7 @@ class AppController extends ChangeNotifier {
         showToast('Mostrando catálogo guardado sin conexión');
       } else {
         st.errorMessage =
-            'No se pudo conectar con GitHub. Revisa tu conexión e inténtalo de nuevo.';
+            'No se pudo cargar la información. Revisa tu conexión e inténtalo de nuevo.';
       }
     }
     notifyListeners();

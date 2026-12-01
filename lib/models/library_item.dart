@@ -69,7 +69,7 @@ class LibraryConfig {
     listHeading: 'Lista de Alabanzas',
     matchesHeading: 'Canciones encontradas en álbumes',
     searchHint: 'Buscar álbum, grupo o canción dentro de los álbumes...',
-    emptyMsg: 'Aún no hay álbumes publicados en la carpeta Música del repositorio.',
+    emptyMsg: 'Aún no hay álbumes disponibles.',
     noMatchMsg: 'No se encontraron álbumes ni canciones con ese criterio.',
     contactModalTitle: 'Comparte tu Música',
     contactModalDesc:
@@ -93,7 +93,7 @@ class LibraryConfig {
     listHeading: 'Lista de Temas Bíblicos',
     matchesHeading: 'Temas bíblicos encontrados',
     searchHint: 'Buscar predicador, lugar, cargo o tema bíblico...',
-    emptyMsg: 'Aún no hay predicadores publicados en la carpeta Temas del repositorio.',
+    emptyMsg: 'Aún no hay predicadores disponibles.',
     noMatchMsg: 'No se encontraron predicadores ni temas con ese criterio.',
     contactModalTitle: 'Comparte tus Prédicas',
     contactModalDesc:
