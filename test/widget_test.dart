@@ -6,6 +6,7 @@ import 'package:himnario_mr/models/hymn.dart';
 import 'package:himnario_mr/models/library_item.dart';
 import 'package:himnario_mr/models/projection_slide.dart';
 import 'package:himnario_mr/models/update_manifest.dart';
+import 'package:himnario_mr/screens/home_shell.dart';
 import 'package:himnario_mr/screens/library_tab.dart';
 import 'package:himnario_mr/services/hymn_audio_handler.dart';
 import 'package:himnario_mr/services/ota_update_service.dart';
@@ -159,6 +160,45 @@ void main() {
       await tester.pump();
       expect(find.text('Reproducir temas'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      controller.dispose();
+    });
+
+    testWidgets('HomeShell keeps screen awake while active and updates on lifecycle', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final controller = AppController(audioHandler: HymnAudioHandler());
+      controller.splashVisible = false;
+      final wakeLog = <bool>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HomeShell(
+            controller: controller,
+            onWakelockChanged: wakeLog.add,
+          ),
+        ),
+      );
+      expect(wakeLog, [true]);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(wakeLog, [true]);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(wakeLog, [true, false]);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(wakeLog, [true, false, true]);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(wakeLog, [true, false, true, false]);
+      expect(tester.takeException(), isNull);
+
       controller.dispose();
     });
   });

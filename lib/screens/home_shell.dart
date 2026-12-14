@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import '../core/app_constants.dart';
 import '../core/app_theme.dart';
 import '../models/library_item.dart';
@@ -20,20 +21,28 @@ import 'library_tab.dart';
 import 'search_tab.dart';
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.controller});
+  const HomeShell({
+    super.key,
+    required this.controller,
+    this.onWakelockChanged,
+  });
 
   final AppController controller;
+  final ValueChanged<bool>? onWakelockChanged;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  bool? _isScreenAwake;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _syncScreenAwake(true);
     widget.controller.onUpdateAvailablePrompt = (rel) {
       if (!mounted) return;
       final palette =
@@ -48,6 +57,34 @@ class _HomeShellState extends State<HomeShell> {
         ),
       );
     };
+  }
+
+  void _syncScreenAwake(bool keepOn) {
+    if (_isScreenAwake == keepOn) return;
+    _isScreenAwake = keepOn;
+    widget.onWakelockChanged?.call(keepOn);
+    WakelockPlus.toggle(enable: keepOn).catchError((_) {});
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _syncScreenAwake(true);
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+      case AppLifecycleState.hidden:
+        _syncScreenAwake(false);
+      case AppLifecycleState.inactive:
+        break;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _syncScreenAwake(false);
+    super.dispose();
   }
 
   void _openProjectionSettings(AppPalette palette) {

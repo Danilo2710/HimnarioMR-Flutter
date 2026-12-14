@@ -167,15 +167,21 @@ class AppController extends ChangeNotifier {
   DateTime? _lastBackPress;
 
   StreamSubscription<Duration>? _posSub;
+  bool _isDisposed = false;
+  Timer? _splashTimer;
+  Timer? _updateCheckTimer;
   StreamSubscription<Duration?>? _durSub;
   StreamSubscription<PlayerState>? _stateSub;
 
   Future<void> initialize() async {
     await _loadPreferences();
+    if (_isDisposed) return;
     final bundle = await _otaService.loadBundledOrCachedHymns();
+    if (_isDisposed) return;
     allHymns = bundle.hymns;
     activeDataVersion = bundle.dataVersion;
     categories = await _otaService.loadBundledCategories();
+    if (_isDisposed) return;
 
     try {
       final info = await PackageInfo.fromPlatform();
@@ -183,22 +189,26 @@ class AppController extends ChangeNotifier {
       final parsedCode = int.tryParse(info.buildNumber);
       if (parsedCode != null && parsedCode > 0) installedVersionCode = parsedCode;
     } catch (_) {}
+    if (_isDisposed) return;
 
     _wireAudioListeners();
     isInitialized = true;
     notifyListeners();
 
-    Future.delayed(const Duration(milliseconds: 1650), () {
-      if (splashVisible) dismissSplash();
+    _splashTimer?.cancel();
+    _splashTimer = Timer(const Duration(milliseconds: 1650), () {
+      if (!_isDisposed && splashVisible) dismissSplash();
     });
 
-    Future.delayed(const Duration(milliseconds: 1800), () {
-      checkForUpdates(manual: false);
+    _updateCheckTimer?.cancel();
+    _updateCheckTimer = Timer(const Duration(milliseconds: 1800), () {
+      if (!_isDisposed) checkForUpdates(manual: false);
     });
   }
 
   void dismissSplash() {
-    if (!splashVisible) return;
+    _splashTimer?.cancel();
+    if (_isDisposed || !splashVisible) return;
     splashVisible = false;
     notifyListeners();
   }
@@ -849,7 +859,7 @@ class AppController extends ChangeNotifier {
 
   // OTA Updates
   Future<void> checkForUpdates({bool manual = false}) async {
-    if (isCheckingUpdates) return;
+    if (_isDisposed || isCheckingUpdates) return;
     isCheckingUpdates = true;
     if (manual) {
       updateStatusText = 'Consultando actualizaciones en línea...';
@@ -863,6 +873,7 @@ class AppController extends ChangeNotifier {
       installedVersionCode: installedVersionCode,
       isIos: isIos,
     );
+    if (_isDisposed) return;
 
     isCheckingUpdates = false;
 
@@ -958,6 +969,9 @@ class AppController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
+    _splashTimer?.cancel();
+    _updateCheckTimer?.cancel();
     _remoteSearchTimer?.cancel();
     _toastTimer?.cancel();
     _posSub?.cancel();
