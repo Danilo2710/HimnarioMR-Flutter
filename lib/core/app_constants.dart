@@ -49,8 +49,8 @@ class ProjectionBackground {
 }
 
 class AppConstants {
-  static const String appVersionName = '1.2.0';
-  static const int appVersionCode = 10200;
+  static const String appVersionName = '1.2.1';
+  static const int appVersionCode = 10201;
   static const int bundledHymnsDataVersion = 1;
 
   static const String mediaBaseUrl = 'https://danilo2710.github.io/Himnario';
