@@ -232,10 +232,13 @@ class _UpdateDialogState extends State<UpdateDialog> {
                   ),
                 ],
                 const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    if (!rel.forceUpdate && !_isDownloading) ...[
+                    if (!rel.forceUpdate && !_isDownloading)
                       TextButton(
                         onPressed: () {
                           widget.controller.dismissUpdateVersion(rel.versionName);
@@ -246,17 +249,17 @@ class _UpdateDialogState extends State<UpdateDialog> {
                           style: TextStyle(color: p.textSecondary),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                    ],
                     ElevatedButton.icon(
                       onPressed: _isDownloading ? null : _startUpdate,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: p.gold,
                         foregroundColor: p.textOnGold,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
+                          horizontal: 14,
+                          vertical: 10,
                         ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
