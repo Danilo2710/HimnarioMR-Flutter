@@ -44,6 +44,10 @@ class HymnAudioHandler extends BaseAudioHandler with SeekHandler {
       },
     );
 
+    _player.playingStream.listen((_) {
+      _broadcastState(_player.playbackEvent);
+    });
+
     _player.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed) {
         onCompletedCallback?.call();
@@ -125,6 +129,7 @@ class HymnAudioHandler extends BaseAudioHandler with SeekHandler {
     try {
       await _player.setAudioSource(AudioSource.uri(Uri.parse(url)));
       await _player.play();
+      _broadcastState(_player.playbackEvent);
     } catch (e) {
       _broadcastState(_player.playbackEvent);
       rethrow;
@@ -168,10 +173,11 @@ Future<HymnAudioHandler> initHymnAudioService() async {
         androidNotificationChannelName: 'Reproducción de Himnos y Alabanzas',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
-        androidNotificationIcon: 'mipmap/ic_launcher',
+        androidNotificationIcon: 'drawable/ic_stat_music',
       ),
     );
-  } catch (_) {
+  } catch (e, st) {
+    debugPrint('AudioService.init error: $e\n$st');
     // Respaldo limpio para entornos de prueba o plataformas sin servicio nativo
     return HymnAudioHandler();
   }
